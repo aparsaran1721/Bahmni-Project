@@ -60,6 +60,18 @@ public class AppointmentsController extends BaseRestController {
         return new ResponseEntity<>(appointmentMapper.constructResponse(appointment), HttpStatus.OK);
     }
 
+    @RequestMapping(method = RequestMethod.GET, value = "/sync-providers")
+    @ResponseBody
+    public ResponseEntity<Object> syncProviders() {
+        try {
+            org.openmrs.module.appointments.helper.ProviderAutoCreateHelper.syncUsersToProviders(true);
+            return new ResponseEntity<>("Providers synced successfully", HttpStatus.OK);
+        } catch (Exception e) {
+            log.error("Error syncing providers", e);
+            return new ResponseEntity<>(RestUtil.wrapErrorResponse(e, e.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     @RequestMapping(method = RequestMethod.GET)
     @ResponseBody
     public List<AppointmentDefaultResponse> getAllAppointments(@RequestParam(value = "forDate", required = false) String forDate) throws ParseException {

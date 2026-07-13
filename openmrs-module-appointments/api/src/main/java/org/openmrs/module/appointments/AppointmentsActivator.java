@@ -40,12 +40,25 @@ public class AppointmentsActivator extends BaseModuleActivator {
 		for (AppointmentsActivatorComponent c : getAppointmentsActivatorComponents()) {
 			c.started();
 		}
+		try {
+			Context.addAdvice(org.openmrs.api.ProviderService.class, new org.openmrs.module.appointments.advice.ProviderAutoCreationAdvice());
+			Context.addAdvice(org.openmrs.api.UserService.class, new org.openmrs.module.appointments.advice.ProviderAutoCreationAdvice());
+			org.openmrs.module.appointments.helper.ProviderAutoCreateHelper.syncUsersToProviders(true);
+		} catch (Exception e) {
+			log.warn("Error initializing ProviderAutoCreationAdvice on startup", e);
+		}
 		log.info("Appointments Module Started");
 	}
 
 	@Override
 	public void willStop() {
 		log.info("Appointments Module Stopping");
+		try {
+			Context.removeAdvice(org.openmrs.api.ProviderService.class, new org.openmrs.module.appointments.advice.ProviderAutoCreationAdvice());
+			Context.removeAdvice(org.openmrs.api.UserService.class, new org.openmrs.module.appointments.advice.ProviderAutoCreationAdvice());
+		} catch (Exception e) {
+			log.warn("Error removing ProviderAutoCreationAdvice on shutdown", e);
+		}
 		for (AppointmentsActivatorComponent c : getAppointmentsActivatorComponents()) {
 			c.willStop();
 		}
